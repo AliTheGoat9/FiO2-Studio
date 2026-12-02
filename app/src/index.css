@@ -108,3 +108,16 @@
 .u-select {
   background: color-mix(in oklab, var(--sound) 12%, transparent);
 }
+
+/* Presentation scene entrance */
+@media (prefers-reduced-motion: no-preference) {
+  .scene-in {
+    animation: scene-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes scene-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

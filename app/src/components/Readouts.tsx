@@ -29,9 +29,9 @@ function TierBadge({ tier, pass }: { tier: Tier; pass: boolean }) {
 
 function Row({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1" title={hint}>
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="text-sm text-fg">{children}</dd>
+    <div className="flex items-center justify-between gap-3 py-1" title={hint}>
+      <dt className="min-w-0 text-xs leading-snug text-muted">{label}</dt>
+      <dd className="shrink-0 text-sm whitespace-nowrap text-fg">{children}</dd>
     </div>
   )
 }
@@ -97,7 +97,10 @@ export function Readouts({ ev }: { ev: Evaluation }) {
               </div>
               <div className="mt-1 h-1.5 rounded-full bg-line">
                 <div
-                  className={clsx('h-full rounded-full transition-[width] duration-300 ease-[var(--ease-out)]', c.kind === 'random' ? 'bg-series-1' : 'bg-series-2')}
+                  className={clsx(
+                    'h-full rounded-full transition-[width] duration-300 ease-[var(--ease-out)]',
+                    c.kind === 'random' ? 'bg-series-1' : 'bg-series-2',
+                  )}
                   style={{ width: `${(Math.abs(c.pp) / maxPp) * 100}%` }}
                 />
               </div>
@@ -121,7 +124,11 @@ export function Readouts({ ev }: { ev: Evaluation }) {
             <span
               className={clsx(
                 'ml-2 rounded px-1.5 py-0.5 text-[10px] uppercase',
-                flow.regime === 'laminar' ? 'bg-flow/15 text-flow' : flow.regime === 'turbulent' ? 'bg-sound/15 text-sound' : 'bg-pressure/15 text-pressure',
+                flow.regime === 'laminar'
+                  ? 'bg-flow/15 text-flow'
+                  : flow.regime === 'turbulent'
+                    ? 'bg-sound/15 text-sound'
+                    : 'bg-pressure/15 text-pressure',
               )}
             >
               {flow.regime}

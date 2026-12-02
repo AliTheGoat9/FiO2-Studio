@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { clsx } from 'clsx'
 import { CircleCheck, CircleX } from 'lucide-react'
+import { compareOption, compareRows, tierLines } from '../components/charts/budgetCompare'
 import { axisStyle, EChart, tooltipStyle, type Tokens } from '../components/charts/EChart'
 import { FigureCard } from '../components/FigureCard'
 import { PRESETS, type Preset } from '../data/presets'
@@ -22,21 +23,6 @@ const TIERS: { id: Tier; label: string }[] = [
 const selectCls =
   'min-h-9 rounded-lg border border-line bg-panel-2 px-2.5 text-sm text-fg focus-visible:outline-2 focus-visible:outline-sound'
 
-/** Vertical dashed lines at ±2 and ±5 pp, shared by every chart here. */
-function tierLines(t: Tokens) {
-  return {
-    symbol: 'none',
-    silent: true,
-    lineStyle: { color: t.muted, type: 'dashed' as const, width: 1 },
-    // The category axes here are inverted, so the line's start is the top.
-    label: { color: t.muted, fontFamily: t.body, fontSize: 11, position: 'start' as const, rotate: 0, distance: 6 },
-    data: [
-      { xAxis: TIER_PP.clinical, label: { formatter: `clinical ${TIER_PP.clinical} pp` } },
-      { xAxis: TIER_PP.prototype, label: { formatter: `prototype ${TIER_PP.prototype} pp` } },
-    ],
-  }
-}
-
 const ppText = (s: { kind: 'random' | 'bias'; pp: number }) =>
   Math.abs(s.pp) < 0.005 ? '<0.01' : s.kind === 'random' ? `±${fmt(Math.abs(s.pp), 2)}` : signed(s.pp, 2)
 
@@ -49,7 +35,10 @@ function Swatch({ className }: { className: string }) {
 function Verdict({ ev, name }: { ev: Evaluation; name: string }) {
   const b = ev.budget
   return (
-    <section data-tour="verdict" className="grid gap-3 rounded-panel border border-line bg-panel p-4 sm:grid-cols-[1.3fr_1fr_1fr_1fr]">
+    <section
+      data-tour="verdict"
+      className="grid gap-3 rounded-panel border border-line bg-panel p-4 sm:grid-cols-[1.3fr_1fr_1fr_1fr]"
+    >
       <div>
         <p className="font-mono text-[11px] tracking-wider text-faint uppercase">{name}</p>
         <p className="mt-1 font-display text-4xl font-semibold tabular text-fg">
@@ -246,82 +235,10 @@ function Comparison({ design }: { design: Design }) {
   const evA = useMemo(() => evaluate(designOf(a)), [designOf, a])
   const evB = useMemo(() => evaluate(designOf(bChoice)), [designOf, bChoice])
 
-  const rows = useMemo(() => {
-    const ids = new Map<string, string>()
-    for (const c of [...evA.budget.contributions, ...evB.budget.contributions]) {
-      // Humidity and argon change label when compensated; group by id.
-      if (!ids.has(c.id)) ids.set(c.id, c.label.replace(/ \((compensated|uncorrected)\)$/, '').replace(' in concentrator O₂', ''))
-    }
-    const get = (ev: Evaluation, id: string) => Math.abs(ev.budget.contributions.find((c) => c.id === id)?.pp ?? 0)
-    const list = [...ids].map(([id, label]) => ({ id, label, a: get(evA, id), b: get(evB, id) }))
-    list.sort((x, y) => Math.max(y.a, y.b) - Math.max(x.a, x.b))
-    return list
-  }, [evA, evB])
+  const rows = useMemo(() => compareRows(evA, evB), [evA, evB])
 
   const build = useCallback(
-    (t: Tokens) => {
-      const cats = [...rows.map((r) => r.label), 'Total (RSS)']
-      const xMax = Math.max(TIER_PP.prototype * 1.12, evA.budget.totalPp * 1.15, evB.budget.totalPp * 1.15)
-      const label = {
-        show: true,
-        position: 'right' as const,
-        distance: 4,
-        color: t.faint,
-        fontFamily: t.mono,
-        fontSize: 9,
-        formatter: (p: { value: number }) => (p.value >= 0.005 ? fmt(p.value, 2) : ''),
-      }
-      return {
-        grid: { left: 200, right: 56, top: 30, bottom: 44 },
-        tooltip: {
-          trigger: 'axis',
-          axisPointer: { type: 'shadow' },
-          ...tooltipStyle(t),
-          valueFormatter: (v: number) => `${fmt(v, 3)} pp`,
-        },
-        xAxis: {
-          type: 'value',
-          min: 0,
-          max: xMax,
-          ...axisStyle(t, 'FiO₂ error, magnitude (pp)'),
-          axisLabel: { ...axisStyle(t).axisLabel, showMaxLabel: false },
-        },
-        yAxis: {
-          type: 'category',
-          inverse: true,
-          data: cats,
-          axisLine: { lineStyle: { color: t.line } },
-          axisTick: { show: false },
-          axisLabel: {
-            color: t.muted,
-            fontFamily: t.body,
-            fontSize: 12,
-            formatter: (v: string) => (v === 'Total (RSS)' ? `{b|${v}}` : v),
-            rich: { b: { color: t.fg, fontWeight: 600, fontFamily: t.body, fontSize: 12 } },
-          },
-        },
-        series: [
-          {
-            name: CHOICE_LABEL(a),
-            type: 'bar',
-            barWidth: 9,
-            barGap: '25%',
-            data: [...rows.map((r) => r.a), evA.budget.totalPp],
-            itemStyle: { color: t.s1, borderRadius: 2 },
-            label,
-            markLine: tierLines(t),
-          },
-          {
-            name: CHOICE_LABEL(bChoice),
-            type: 'bar',
-            barWidth: 9,
-            data: [...rows.map((r) => r.b), evB.budget.totalPp],
-            itemStyle: { color: t.s2, borderRadius: 2 },
-            label,
-          },
-        ],
-      }
-    },
+    (t: Tokens) => compareOption(t, rows, evA, evB, CHOICE_LABEL(a), CHOICE_LABEL(bChoice)),
     [rows, evA, evB, a, bChoice],
   )
 

@@ -4,6 +4,7 @@ import { clsx } from 'clsx'
 import { routes } from '../routes'
 import { useUI } from '../state/store'
 import { useDesignSync } from '../state/useDesignSync'
+import { ErrorBoundary } from './ErrorBoundary'
 import { Tour, useTour } from './Tour'
 
 function Brand() {
@@ -71,7 +72,7 @@ function TourButton() {
 export function Shell() {
   useDesignSync()
   // carry the design (?d=…) across pages so any page's link reproduces the view
-  const { search } = useLocation()
+  const { search, pathname } = useLocation()
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-20 border-b border-line bg-bg/85 backdrop-blur-md">
@@ -107,7 +108,9 @@ export function Shell() {
       <Tour />
       <main className="flex-1">
         <Suspense fallback={<div className="p-12 font-mono text-sm text-faint">loading…</div>}>
-          <Outlet />
+          <ErrorBoundary resetKey={pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </Suspense>
       </main>
     </div>

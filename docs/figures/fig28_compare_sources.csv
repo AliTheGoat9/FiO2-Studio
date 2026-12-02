@@ -1,0 +1,10 @@
+source,Our Milestone 2 design_pp,Clinical target_pp
+Thermistor lag,1.8516,0.1229
+Tube expansion,0.8311,0.0281
+Temperature gradient,0.7557,0.2484
+Temperature readout noise,0.2519,0.0745
+Thermistor B tolerance,0.2049,0.2021
+Thermistor tolerance (R25),0.0816,0.0164
+Timing jitter,0.0055,0.0039
+Self-heating,0.0048,0.0003
+Total (RSS),2.1915,0.3525

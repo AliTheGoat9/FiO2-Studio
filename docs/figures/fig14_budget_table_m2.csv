@@ -1,0 +1,9 @@
+source,kind,error_pp,variance_share,note
+Thermistor lag,random,1.8516,0.7139,τ = 3.68 s at this flow × 0.2 K/s
+Tube expansion,bias,0.8311,0.1438,"α = 68 ppm/K, 8 K from calibration"
+Temperature gradient,random,0.7557,0.1189,"thermistor vs path-average gas, 0.3 K"
+Temperature readout noise,random,0.2519,0.0132,"ADC, reference and resistor drift, ±0.1 K"
+Thermistor B tolerance,bias,0.2049,0.0087,"±1.0 % B, error grows away from 22 °C"
+Thermistor tolerance (R25),bias,-0.0816,0.0014,"±1.2 K offset, cancelled by the air calibration"
+Timing jitter,random,-0.0055,0.0000,"xcorr timing, σt = 1.49 ns per reading (8 averaged)"
+Self-heating,bias,-0.0048,0.0000,"0.27 mW, cooling changes with flow"

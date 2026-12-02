@@ -1,0 +1,6 @@
+quantity,milestone_2,model,why
+"c in pure O₂, 20 °C",326.5 m/s,326.0 m/s,M2 used γ = 1.40; O₂ is 1.395
+FiO₂ per 1 % error in c²,10 pp,7.5 pp,"from the full inversion, not a linear blend"
+FiO₂ per 1 K temperature error,3.2 pp,2.6 pp,"same inversion, at 50 % O₂"
+Thermistor τ at 30 L/min (MF52),1 s,3.7 s,Ranz–Marshall cooling from the datasheet τ = 7 s in still air
+Constant thermistor offset,counted in full,cancels,the air calibration absorbs it

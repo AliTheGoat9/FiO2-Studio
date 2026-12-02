@@ -1,6 +1,6 @@
 # Physics model — assumptions and findings
 
-The physics core lives in `app/src/physics/` and is covered by 56 Vitest tests (`npm test` in `app/`). This page records what the model assumes and what it found, for the Milestone 3 results and discussion.
+The physics core lives in `app/src/physics/` and is covered by 73 Vitest tests (`npm test` in `app/`). This page records what the model assumes and what it found, for the Milestone 3 results and discussion.
 
 ## Measurement chain (`sensor.ts`)
 

@@ -401,7 +401,7 @@ export default function Chamber({ ctx }: { ctx: Context }) {
       <Canvas
         dpr={[1, 1.5]}
         camera={{ position: [0.4, 1.0, 4.2], fov: 35 }}
-        gl={{ antialias: true, alpha: true }}
+        gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
         fallback={<Fallback />}
         aria-label="3D view of the flow chamber"
       >

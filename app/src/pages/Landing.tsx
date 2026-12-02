@@ -20,7 +20,7 @@ function cOf(fio2: number) {
  * chosen gas. Time is slowed about ten-thousand-fold; the gap at the far end
  * is the real ratio of the two transit times.
  */
-function Race({ ratio }: { ratio: number }) {
+export function Race({ ratio }: { ratio: number }) {
   const air = useRef<SVGCircleElement>(null)
   const gas = useRef<SVGCircleElement>(null)
   const gasRing = useRef<SVGCircleElement>(null)
@@ -180,24 +180,22 @@ export default function Landing() {
       </section>
 
       <section aria-label="What is inside" className="grid gap-3 pb-16 sm:grid-cols-2 lg:grid-cols-3">
-        {routes
-          .filter((r) => r.core || r.path === '/theory')
-          .map((r) => (
-            <Link
-              key={r.path}
-              to={r.path}
-              className="group rounded-panel border border-line bg-panel p-4 transition-colors hover:border-faint"
-            >
-              <span className="flex items-center justify-between font-display text-lg font-semibold tracking-tight text-fg">
-                {r.label}
-                <ArrowRight
-                  className="size-4 text-faint transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-fg"
-                  aria-hidden
-                />
-              </span>
-              <span className="mt-1 block text-sm text-muted">{r.blurb}</span>
-            </Link>
-          ))}
+        {routes.map((r) => (
+          <Link
+            key={r.path}
+            to={r.path}
+            className="group rounded-panel border border-line bg-panel p-4 transition-colors hover:border-faint"
+          >
+            <span className="flex items-center justify-between font-display text-lg font-semibold tracking-tight text-fg">
+              {r.label}
+              <ArrowRight
+                className="size-4 text-faint transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-fg"
+                aria-hidden
+              />
+            </span>
+            <span className="mt-1 block text-sm text-muted">{r.blurb}</span>
+          </Link>
+        ))}
       </section>
     </div>
   )

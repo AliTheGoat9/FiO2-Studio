@@ -151,7 +151,11 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   return (
     <div className="py-2">
       <p className="mb-1.5 text-sm text-muted">{label}</p>
-      <div role="radiogroup" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-lg border border-line bg-panel-2 p-0.5">
+      <div
+        role="radiogroup"
+        aria-label={label}
+        className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-lg border border-line bg-panel-2 p-0.5"
+      >
         {options.map((o) => (
           <button
             key={o.value}
@@ -183,5 +187,56 @@ export function Group({ title, children, defaultOpen = true }: { title: string; 
       </summary>
       <div className="pb-2">{children}</div>
     </details>
+  )
+}
+
+interface LocalSliderProps {
+  label: string
+  value: number
+  min: number
+  max: number
+  step: number
+  unit?: string
+  /** Display factor (0.6 → 60 %). */
+  scale?: number
+  decimals?: number
+  hint?: string
+  onChange: (v: number) => void
+}
+
+/** A slider for page-local settings (not part of the shared sensor design). */
+export function LocalSlider({ label, value, min, max, step, unit, scale = 1, decimals, hint, onChange }: LocalSliderProps) {
+  const id = useId()
+  const dec = decimals ?? decimalsForStep(step * scale)
+  const pct = ((value - min) / (max - min)) * 100
+  return (
+    <div className="group py-2">
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={id} className="flex items-center gap-1.5 text-sm text-muted group-hover:text-fg">
+          {label}
+          {hint && <InfoTip text={hint} label={label} />}
+        </label>
+        <output htmlFor={id} className="font-mono text-sm text-fg tabular">
+          {fmt(value * scale, dec)}
+          {unit && <span className="ml-1 text-xs text-faint">{unit}</span>}
+        </output>
+      </div>
+      <div className="relative mt-1.5 h-6">
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-line">
+          <div className="h-full rounded-full bg-sound/70" style={{ width: `${pct}%` }} />
+        </div>
+        <input
+          id={id}
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          aria-valuetext={`${fmt(value * scale, dec)} ${unit ?? ''}`}
+          className="param-range absolute inset-0 w-full cursor-pointer appearance-none bg-transparent"
+        />
+      </div>
+    </div>
   )
 }

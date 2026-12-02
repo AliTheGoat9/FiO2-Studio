@@ -69,6 +69,13 @@ export const routes: RouteDef[] = [
     Page: lazy(() => import('./pages/ML')),
   },
   {
+    path: '/present',
+    label: 'Present',
+    blurb: 'The story in eight scenes, for the class demo. Arrow keys to move.',
+    core: false,
+    Page: lazy(() => import('./pages/Present')),
+  },
+  {
     path: '/theory',
     label: 'Theory',
     blurb: 'Equations, datasheets and the parts we can buy locally.',

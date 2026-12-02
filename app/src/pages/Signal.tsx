@@ -323,7 +323,7 @@ function CycleSkipFigure() {
       title="Forced cycle-skip"
       filename={`signal_cycle_skip_${Math.round(drop * 100)}pct`}
       csv={csv}
-      caption={`Rising edge of the same burst at full amplitude and ${fmt(drop * 100, 0)} % weaker, noise-free, with a ${THRESHOLD_FRAC * 100} % fixed threshold. ${design.freqKHz} kHz, Q ${design.q}: a drop of more than ${fmt(v.skipAtDrop * 100, 1)} % moves the first crossing to a later cycle. ${v.skipped ? `Here it jumps ${fmt(v.jumpUs, 1)} µs (${v.cycles} period${v.cycles > 1 ? 's' : ''} of ${fmt(v.periodUs, 1)} µs); read on the downstream path that gives FiO₂ ${signed(v.fio2Pp, 0)} pp and flow ${signed(flowErr, 0)} L/min. ` : ''}Cross-correlation on the same two records moves by ${fmt(Math.abs(v.xcorrShiftNs), 2)} ns. Design: ${describeDesign(design)}.`}
+      caption={`Rising edge of the same burst at full amplitude and ${fmt(drop * 100, 0)} % weaker, noise-free, with a ${THRESHOLD_FRAC * 100} % fixed threshold. ${design.freqKHz} kHz, Q ${design.q}: a drop of more than ${fmt(v.skipAtDrop * 100, 1)} % moves the first crossing to a later cycle. ${v.skipped ? `Here it jumps ${fmt(v.jumpUs, 1)} µs (${v.cycles} period${v.cycles > 1 ? 's' : ''} of ${fmt(v.periodUs, 1)} µs); read on the downstream path that gives an FiO₂ error of ${signed(v.fio2Pp, 0)} pp and a flow error of ${signed(flowErr, 0)} L/min. ` : ''}Cross-correlation on the same two records moves by ${fmt(Math.abs(v.xcorrShiftNs), 2)} ns. Design: ${describeDesign(design)}.`}
       controls={
         <label data-tour="cycle-skip" className="flex flex-wrap items-center gap-3 text-xs text-muted">
           Amplitude drop

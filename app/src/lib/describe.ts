@@ -45,6 +45,14 @@ export function toCsv(header: string[], rows: (string | number)[][]): string {
 
 export function download(filename: string, blob: Blob | string, type = 'text/csv') {
   const b = typeof blob === 'string' ? new Blob([blob], { type }) : blob
+  // Dev only: send figures to docs/figures when the capture script asks for it.
+  const w = window as unknown as { __figureSink?: boolean; __figureName?: string }
+  if (import.meta.env.DEV && w.__figureSink) {
+    const ext = filename.slice(filename.lastIndexOf('.'))
+    const name = w.__figureName ? `${w.__figureName}${ext}` : filename
+    void fetch(`/__figure?name=${encodeURIComponent(name)}`, { method: 'POST', body: b })
+    return
+  }
   const url = URL.createObjectURL(b)
   const a = document.createElement('a')
   a.href = url

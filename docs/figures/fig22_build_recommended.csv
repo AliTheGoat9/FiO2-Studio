@@ -1,0 +1,10 @@
+slot,part,availability,estimated,price_egp
+Transducers (pair),HC-SR04 (harvested pair),egypt,false,40
+Transmit driver,L298N H-bridge,egypt,false,60
+Receive amplifier,TL072,egypt,false,8
+Microcontroller,Blue Pill STM32F103,egypt,false,160
+Timing chip,None (MCU does the timing),egypt,false,0
+Temperature sensor,TDK B57540G1103 glass bead,import,true,150
+Flow tube,3D-printed PLA tube,egypt,true,50
+"PCB, switch, passives",,,true,150
+Total,,,,618
