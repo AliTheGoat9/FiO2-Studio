@@ -97,21 +97,28 @@ export function paretoFront<T extends { costEgp: number; errorPp: number }>(poin
 
 export type Priority = 'cheapest' | 'accurate'
 
-export interface Recommendation {
-  pick?: BuildResult
+type Rankable = { valid: boolean; costEgp: number; errorPp: number }
+
+export interface Recommendation<T extends Rankable = BuildResult> {
+  pick?: T
   /** Cheapest build that meets the accuracy target, ignoring the budget. */
-  cheapestMeetingTarget?: BuildResult
+  cheapestMeetingTarget?: T
   /** Most accurate build within the budget, ignoring the target. */
-  bestWithinBudget?: BuildResult
+  bestWithinBudget?: T
 }
 
-export function recommend(results: BuildResult[], budgetEgp: number, targetPp: number, priority: Priority = 'cheapest'): Recommendation {
+export function recommend<T extends Rankable>(
+  results: T[],
+  budgetEgp: number,
+  targetPp: number,
+  priority: Priority = 'cheapest',
+): Recommendation<T> {
   const valid = results.filter((r) => r.valid)
   const meets = valid.filter((r) => r.errorPp <= targetPp)
   const within = valid.filter((r) => r.costEgp <= budgetEgp)
   const both = meets.filter((r) => r.costEgp <= budgetEgp)
-  const byCost = (a: BuildResult, b: BuildResult) => a.costEgp - b.costEgp || a.errorPp - b.errorPp
-  const byErr = (a: BuildResult, b: BuildResult) => a.errorPp - b.errorPp || a.costEgp - b.costEgp
+  const byCost = (a: T, b: T) => a.costEgp - b.costEgp || a.errorPp - b.errorPp
+  const byErr = (a: T, b: T) => a.errorPp - b.errorPp || a.costEgp - b.costEgp
   return {
     pick: [...both].sort(priority === 'cheapest' ? byCost : byErr)[0],
     cheapestMeetingTarget: [...meets].sort(byCost)[0],
@@ -158,4 +165,64 @@ export function upgradePath(base: Design, start: Build, egyptOnly = false, maxSt
     current = best.result
   }
   return steps
+}
+
+// ── slim results for the worker → page hand-off ──────────────────────────
+
+export interface BuildSummary {
+  build: Build
+  costEgp: number
+  errorPp: number
+  worstPp: number
+  valid: boolean
+  reason?: string
+  estimated: boolean
+  egyptOnly: boolean
+  timing: TimingMethod
+  /** The three largest error sources, pp (magnitude). */
+  top: { label: string; pp: number }[]
+  /** Validity warnings (not failures), e.g. marginal SNR. */
+  warnings: string[]
+}
+
+export function summarise(r: BuildResult): BuildSummary {
+  const top = [...r.evaluation.budget.contributions]
+    .sort((a, b) => Math.abs(b.pp) - Math.abs(a.pp))
+    .slice(0, 3)
+    .map((c) => ({ label: c.label, pp: Math.abs(c.pp) }))
+  return {
+    build: r.build,
+    costEgp: r.costEgp,
+    errorPp: r.errorPp,
+    worstPp: r.evaluation.budget.worstPp,
+    valid: r.valid,
+    reason: r.reason,
+    estimated: r.estimated,
+    egyptOnly: r.egyptOnly,
+    timing: r.timing,
+    top,
+    warnings: r.evaluation.issues.filter((i) => i.severity === 'warn').map((i) => i.message),
+  }
+}
+
+/** Every build evaluated against the base design (operating point and firmware). */
+export function scanBuilds(base: Design, egyptOnly = false): BuildSummary[] {
+  return enumerateBuilds(egyptOnly).map((b) => summarise(evaluateBuild(base, b)))
+}
+
+export interface UpgradeSummary {
+  start: BuildSummary
+  steps: (Omit<UpgradeStep, 'result'> & { result: BuildSummary })[]
+}
+
+/** Upgrade path from the cheapest valid build, in slim form. */
+export function upgradeFromCheapest(base: Design, egyptOnly = false): UpgradeSummary | null {
+  const all = enumerateBuilds(egyptOnly)
+    .map((b) => evaluateBuild(base, b))
+    .filter((r) => r.valid)
+  if (!all.length) return null
+  all.sort((a, b) => a.costEgp - b.costEgp || a.errorPp - b.errorPp)
+  const start = all[0]
+  const steps = upgradePath(base, start.build, egyptOnly).map((s) => ({ ...s, result: summarise(s.result) }))
+  return { start: summarise(start), steps }
 }

@@ -8,6 +8,8 @@ import {
   evaluateBuild,
   paretoFront,
   recommend,
+  scanBuilds,
+  upgradeFromCheapest,
   upgradePath,
   type Build,
 } from './parts'
@@ -66,7 +68,13 @@ describe('sweeps', () => {
 
 describe('parts and builds', () => {
   const m2Build: Build = {
-    transducer: 'manorshi40', driver: 'l298n', amp: 'tl072', mcu: 'f411', tdc: 'notdc', thermistor: 'mf52', tube: 'pla',
+    transducer: 'manorshi40',
+    driver: 'l298n',
+    amp: 'tl072',
+    mcu: 'f411',
+    tdc: 'notdc',
+    thermistor: 'mf52',
+    tube: 'pla',
   }
 
   it('the M2 parts reproduce the M2 hardware settings', () => {
@@ -98,15 +106,16 @@ describe('parts and builds', () => {
   })
 
   it('the Pareto front is non-dominated and sorted by cost', () => {
-    const results = enumerateBuilds(true).map((b) => evaluateBuild(M2, b)).filter((r) => r.valid)
+    const results = enumerateBuilds(true)
+      .map((b) => evaluateBuild(M2, b))
+      .filter((r) => r.valid)
     const front = paretoFront(results)
     expect(front.length).toBeGreaterThan(1)
     for (let i = 1; i < front.length; i++) {
       expect(front[i].costEgp).toBeGreaterThanOrEqual(front[i - 1].costEgp)
       expect(front[i].errorPp).toBeLessThan(front[i - 1].errorPp)
     }
-    for (const p of front)
-      expect(results.some((r) => r.costEgp < p.costEgp && r.errorPp < p.errorPp)).toBe(false)
+    for (const p of front) expect(results.some((r) => r.costEgp < p.costEgp && r.errorPp < p.errorPp)).toBe(false)
   })
 
   it('recommend picks the cheapest build meeting both lines, and reports the gap', () => {
@@ -127,5 +136,18 @@ describe('parts and builds', () => {
     const steps = upgradePath(M2, cheapest, true)
     expect(steps.length).toBeGreaterThan(0)
     for (const s of steps) expect(s.deltaPp).toBeLessThan(0)
+  })
+})
+
+describe('configurator scan', () => {
+  it('slim scan matches the full evaluation and the upgrade path starts at the cheapest valid build', () => {
+    const scan = scanBuilds(M2, true)
+    expect(scan.length).toBe(enumerateBuilds(true).length)
+    const valid = scan.filter((r) => r.valid)
+    const cheapest = Math.min(...valid.map((r) => r.costEgp))
+    const up = upgradeFromCheapest(M2, true)!
+    expect(up.start.costEgp).toBe(cheapest)
+    for (const s of up.steps) expect(s.deltaPp).toBeLessThan(0)
+    for (const r of valid.slice(0, 5)) expect(r.top.length).toBe(3)
   })
 })
