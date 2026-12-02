@@ -15,6 +15,9 @@
   --color-pressure: var(--pressure);
   --color-sound: var(--sound);
   --color-alarm: var(--alarm);
+  --color-water: var(--water);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
 
   --font-display: var(--font-display);
   --font-sans: var(--font-body);
@@ -59,4 +62,49 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Range input: invisible native track (we draw our own), visible thumb. */
+.param-range::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+.param-range::-moz-range-track {
+  background: transparent;
+}
+.param-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: var(--fg);
+  border: 3px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--line);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.param-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--fg);
+  border: 3px solid var(--bg);
+}
+.param-range:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+.param-range:focus-visible {
+  outline: none;
+}
+.param-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--sound);
+}
+
+/* uPlot cursor line in token colours */
+.u-cursor-x {
+  border-right: 1px dashed var(--faint) !important;
+}
+.u-select {
+  background: color-mix(in oklab, var(--sound) 12%, transparent);
 }

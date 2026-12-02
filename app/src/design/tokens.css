@@ -18,6 +18,11 @@
   --pressure: #f5c451;
   --sound: #6cc6ff;
   --alarm: #ff5a5f;
+  --water: #a78bfa;
+
+  /* Chart series (validated with dataviz validate_palette.js, dark surface #141C22). */
+  --series-1: #3fa2e0;
+  --series-2: #c98f22;
 
   --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Figtree', ui-sans-serif, system-ui, sans-serif;
@@ -44,4 +49,9 @@ html[data-theme='report'] {
   --pressure: #a86f00;
   --sound: #1a74b8;
   --alarm: #c8282e;
+  --water: #6d4fd6;
+
+  /* Chart series (validated on #FFFFFF). */
+  --series-1: #1a74b8;
+  --series-2: #a86f00;
 }

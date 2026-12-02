@@ -1,8 +1,9 @@
 import { Suspense } from 'react'
-import { NavLink, Outlet, Link } from 'react-router-dom'
+import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
 import { clsx } from 'clsx'
 import { routes } from '../routes'
 import { useUI } from '../state/store'
+import { useDesignSync } from '../state/useDesignSync'
 
 function Brand() {
   return (
@@ -43,6 +44,9 @@ function DetailSwitch() {
 }
 
 export function Shell() {
+  useDesignSync()
+  // carry the design (?d=…) across pages so any page's link reproduces the view
+  const { search } = useLocation()
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-20 border-b border-line bg-bg/85 backdrop-blur-md">
@@ -52,7 +56,7 @@ export function Shell() {
             {routes.map((r) => (
               <NavLink
                 key={r.path}
-                to={r.path}
+                to={{ pathname: r.path, search }}
                 className={({ isActive }) =>
                   clsx(
                     'shrink-0 rounded-full px-3 py-1.5 text-sm transition-colors duration-150',
