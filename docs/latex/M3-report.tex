@@ -81,6 +81,13 @@
   \vspace{0.8em}
   {\sffamily\large EZVent ultrasonic \fio{} + flow sensor · FiO2 Studio\par}
   \vspace{0.6em}
+  {\small
+  \begin{tabular}{@{}l@{\hspace{1.5em}}l@{}}
+    Aly Emad & 58-13981 \\
+    Marwan El-Sayed & 58-20308 \\
+    Rimaz Abuelenein & 58-15938 \\
+  \end{tabular}\par}
+  \vspace{0.6em}
   {\small 3 December 2026\par}
   \vspace{0.6em}
   {\small Live studio: \href{https://alithegoat9.github.io/FiO2-Studio/}{\texttt{https://alithegoat9.github.io/FiO2-Studio/}}\\
@@ -606,7 +613,7 @@ Air calibration at start-up & It cancels the $R_{25}$ offset and sets $L$. \\
   \item \textbf{The clinical target needs a better temperature measurement, not a better acoustic one.} With a glass-bead thermistor and software compensation, the same acoustic hardware reaches $\pm0.35$\pp. The cheapest warning-free build under 1,500\,EGP that meets $\pm2$\pp{} costs 618\,EGP.
 \end{itemize}}}
 
-\subsection{Limitations of the model}
+\subsection{Limitations of the model}\label{sec:limits}
 
 \begin{itemize}
   \item \textbf{Ultrasound:} absorption is approximated as 1.3\,dB/m at 40\,kHz, scaling as $f^{1.5}$. SNR falls as $10\log_{10}(L/100\,\text{mm})$, which assumes partial guiding by the tube.
@@ -616,6 +623,67 @@ Air calibration at start-up & It cancels the $R_{25}$ offset and sets $L$. \\
   \item \textbf{Prices:} imported parts and some local mechanical parts are estimates, flagged in the parts library.
   \item \textbf{Validation:} none of this replaces bench validation against a reference oxygen analyser, which is the next milestone.
 \end{itemize}
+
+% =====================================================================
+\section{Conclusion: comments on the outcomes}\label{sec:conclusion}
+
+\subsection{Against the Milestone 2 objectives}
+
+\begin{table}[htbp]\centering
+\caption{The objectives set in Milestone~2, and where the design stands after Milestone~3.}\label{tab:objectives}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{1.9cm}L@{}}
+\toprule
+Objective (Milestone~2) & Outcome & Evidence \\
+\midrule
+\fio{} from 21 to 100\,\% within $\pm5$\pp & Met (in simulation) & $\pm2.19$\pp{} at the design point; 1.8--3.2\pp{} over the full operating range; 97.7\,\% of Monte Carlo readings inside $\pm5$\pp. \\
+A defined upgrade path to $\pm2$\pp & Met & Glass-bead thermistor + software compensation gives $\pm0.35$\pp; the upgrade staircase prices each step. \\
+Flow from the same transducer pair & Met, with a correction & 0.1\,\% error while laminar; up to 19\,\% low when turbulent unless $k(\mathrm{Re})$ is applied, after which about 1\,\%. \\
+Parts available in Egypt & Partly met & Local stock reaches $\pm2.05$\pp{} at best. One imported thermistor (150\,EGP) is needed for $\pm2$\pp. \\
+A tool that turns a target into a bill of materials & Met & The Build page scans 1,728 part combinations and returns the cheapest valid build for any budget and accuracy. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{What the outcomes tell us}
+
+\textbf{The problem was not where we expected it.}
+Milestone~2 put most of its effort into timing: transducer choice, cross-correlation, TDC chips.
+The studio shows that once cross-correlation is used, timing is solved. It contributes 0.006\pp, less than 0.01\,\% of the error variance, and no acoustic or electronic parameter moves the total by more than 0.001\pp.
+The accuracy of this sensor is decided by \textbf{how well it knows the gas temperature}. Thermistor lag, the temperature gradient and readout noise together are 85\,\% of the variance, and humidity would add more than all of them if left uncompensated.
+
+\textbf{Several Milestone~2 numbers needed correcting.}
+The temperature sensitivity was overstated (3.2 against 2.6\pp/K), the thermistor lag was understated (1\,s assumed against 3.7\,s real), and the $R_{25}$ offset was counted although the air calibration removes it.
+The corrections partly cancel, so the headline error barely moved, but the \emph{reason} for the error changed completely. That matters, because it changes what to spend money on.
+
+\textbf{Money should follow the error.}
+Our Milestone~2 build (810\,EGP) is not on the best-value front: it spent on transducers, which do not limit accuracy.
+Moving the money to a 150\,EGP glass-bead thermistor gives a better sensor ($\pm1.43$\pp) for less (618\,EGP).
+The upgrade staircase makes the same point: the first upgrade is always the thermistor, and it buys a third of the error.
+
+\textbf{Some risks only appear when the whole chain is simulated.}
+Three effects would not have shown up in a static error budget:
+\begin{itemize}
+  \item \emph{Cycle-skip:} a cheap threshold detector turns a one-third amplitude drop into a $+60$\pp{} reading. This is a sudden failure, not a small error, and it is the strongest argument for cross-correlation.
+  \item \emph{Argon:} concentrator oxygen reads up to 8.9\pp{} high. A sensor that passes every bench test on cylinder oxygen would fail in a home with a concentrator.
+  \item \emph{Breathing dynamics:} the reading swings by about $\pm3$\pp{} within a breath, but the breath-averaged value a ventilator displays is within 1\pp. Judging the design by its instantaneous error would have been too pessimistic.
+\end{itemize}
+
+\textbf{Software is the cheapest hardware.}
+Every compensation in the clinical design (lag, tube length, humidity, argon, $k(\mathrm{Re})$) is firmware.
+Together they remove more error than any part swap, at almost no cost per unit. The one condition is that each correction is fed by a physical model: the machine-learning experiment showed that a model learned from data alone extrapolates badly to flows it has not seen, while the same model built on the physics generalises.
+
+\subsection{Recommendation and next steps}
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Build the recommended configuration} (618\,EGP): HC-SR04 transducers, L298N driver, TL072, STM32 with cross-correlation, TDK glass-bead NTC.
+  \item \textbf{Put the effort into the thermistor:} place the bead at the middle of the acoustic path, insulate the tube, and use pulsed excitation.
+  \item \textbf{Implement the firmware compensations} in order of size: lag with $\tau(\text{flow})$, tube length, $k(\mathrm{Re})$, then humidity and the O$_2$-source setting.
+  \item \textbf{Validate on the bench} with the Milestone~2 validation plan, against a reference oxygen analyser and flowmeter. The most important tests are now the temperature step and the low-flow end of the breath, where the model predicts the largest error.
+  \item \textbf{Feed the measurements back into the studio.} Every model input that the bench measures (real $\tau$, real gradient, real SNR) replaces an assumption, and the studio then predicts the next design from data instead of datasheets.
+\end{enumerate}
+
+All results in this report are simulated. They show which parts of the design matter and by how much, but the absolute numbers are only as good as the model's assumptions (Section~\ref{sec:limits}) until the bench tests confirm them.
 
 % =====================================================================
 \appendix
