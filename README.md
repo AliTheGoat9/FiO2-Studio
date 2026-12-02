@@ -42,7 +42,7 @@ FiO₂ Studio simulates that sensor end to end, from the gas mixture to the numb
 - **Concentrator oxygen reads up to 8.9 pp high** unless the firmware knows about the argon.
 - **A learned lag correction beats the physics one at familiar flows but loses at new ones**, unless it is given the physics.
 
-The full write-up, with 31 figures, the parameter ranges and the discussion, is in **[docs/M3-report.md](docs/M3-report.md)**.
+The full write-up, with 31 figures, the parameter ranges and the discussion, is in **[docs/M3-report.md](docs/M3-report.md)**, also as a **[PDF](docs/M3-report.pdf)** (LaTeX source in [docs/latex/](docs/latex/)).
 
 ## Inside the studio
 
