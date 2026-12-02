@@ -1,0 +1,62 @@
+@import 'tailwindcss';
+@import './design/tokens.css';
+
+/* Map design tokens to Tailwind utilities (bg-panel, text-fg, font-mono, ...). */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-oxygen: var(--oxygen);
+  --color-flow: var(--flow);
+  --color-pressure: var(--pressure);
+  --color-sound: var(--sound);
+  --color-alarm: var(--alarm);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-data);
+
+  --radius-panel: var(--radius);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  html[data-theme='report'] {
+    color-scheme: light;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  :focus-visible {
+    outline: 2px solid var(--sound);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--sound) 35%, transparent);
+  }
+}
+
+/* Numbers never jump width while they update. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

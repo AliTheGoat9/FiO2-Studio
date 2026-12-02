@@ -1,0 +1,47 @@
+/*
+ * FiO2 Studio design tokens — direction A · ICU monitor.
+ * Dark is the working theme. "report" is the light theme used for exported figures.
+ * Trace colours follow monitor convention: O2 white (ISO 32), flow green,
+ * pressure amber, sound/timing cyan. Alarm red is reserved for failed targets.
+ */
+:root {
+  --bg: #0b1014;
+  --panel: #141c22;
+  --panel-2: #1a242c;
+  --line: #24313b;
+  --fg: #eef3f6;
+  --muted: #9aabb8;
+  --faint: #5d6f7c;
+
+  --oxygen: #eef3f6;
+  --flow: #3ddc97;
+  --pressure: #f5c451;
+  --sound: #6cc6ff;
+  --alarm: #ff5a5f;
+
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --font-data: 'Martian Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  --radius: 14px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur: 240ms;
+}
+
+html[data-theme='report'] {
+  --bg: #ffffff;
+  --panel: #f6f8f9;
+  --panel-2: #eef2f4;
+  --line: #d6dee3;
+  --fg: #0b1014;
+  --muted: #4a5a66;
+  --faint: #8595a1;
+
+  /* Darker steps of the same hues so traces hold contrast on white. */
+  --oxygen: #33424d;
+  --flow: #13865a;
+  --pressure: #a86f00;
+  --sound: #1a74b8;
+  --alarm: #c8282e;
+}

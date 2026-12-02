@@ -1,0 +1,3 @@
+# Third-party datasheet PDFs (42 MB): kept locally, not committed.
+# docs/datasheet-library.md lists each one with its public source link.
+datasheets/**/*.pdf
