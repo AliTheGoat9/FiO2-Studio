@@ -1,0 +1,631 @@
+% Milestone 3 — Sensor Lab Studio: results and discussion
+% Build: latexmk -pdf M3-report.tex   (figures are read from ../figures)
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scale=0.92]{sourcesanspro}
+\usepackage[varqu]{inconsolata}
+\usepackage[a4paper,margin=2.3cm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{siunitx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage[section]{placeins}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../figures/}}
+
+% ---------- look ----------
+\definecolor{accent}{HTML}{1F5F99}
+\definecolor{muted}{HTML}{5B6573}
+\titleformat{\section}{\sffamily\Large\bfseries\color{accent}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.7em}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.5em}
+\captionsetup{font=small,labelfont={bf,sf},labelsep=period,justification=justified,singlelinecheck=false}
+\captionsetup[table]{position=top,skip=6pt}
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\renewcommand{\arraystretch}{1.15}
+% let floats fill pages instead of leaving half-empty float pages
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\sisetup{range-phrase=\,--\,,range-units=single,per-mode=symbol}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{muted}EZVent ultrasonic FiO$_2$ + flow sensor}
+\fancyhead[R]{\sffamily\small\color{muted}Milestone 3 · Sensor Lab Studio}
+\fancyfoot[C]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% ---------- shorthands ----------
+\newcommand{\fio}{FiO$_2$}
+\newcommand{\Otwo}{O$_2$}
+\newcommand{\pp}{\,pp}
+\newcommand{\us}{\,\textmu s}
+\newcommand{\lpm}{\,L/min}
+\newcommand{\figwide}[3][0.92]{%
+  \begin{figure}[htbp]\centering
+  \includegraphics[width=#1\linewidth]{#2}
+  #3
+  \end{figure}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+\hypersetup{pdftitle={Milestone 3: Sensor Lab Studio, results and discussion},pdfsubject={EZVent ultrasonic FiO2 + flow sensor}}
+
+\begin{document}
+
+% ---------- title ----------
+\thispagestyle{empty}
+\begin{center}
+  {\sffamily\small\color{muted}Sensor Technology · Milestone 3\par}
+  \vspace{0.6em}
+  {\sffamily\huge\bfseries Sensor Lab Studio:\\[0.2em] results and discussion\par}
+  \vspace{0.8em}
+  {\sffamily\large EZVent ultrasonic \fio{} + flow sensor · FiO2 Studio\par}
+  \vspace{0.6em}
+  {\small 3 December 2026\par}
+  \vspace{0.6em}
+  {\small Live studio: \href{https://alithegoat9.github.io/FiO2-Studio/}{\texttt{https://alithegoat9.github.io/FiO2-Studio/}}\\
+  (runs in any browser, nothing to install)\par}
+\end{center}
+\vspace{1em}
+
+\noindent\colorbox{accent!7}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small
+\textbf{\sffamily Summary.}
+We built a browser-based sensor lab that simulates our ultrasonic \fio{} and flow sensor end to end, and used it to sweep every design parameter.
+The Milestone~2 prototype has a total error of $\pm2.19$\pp{} (root sum of squares). It meets the $\pm5$\pp{} prototype target and misses the $\pm2$\pp{} clinical target by 0.19\pp.
+Temperature measurement, not acoustic timing, sets the accuracy: thermistor lag alone is 71\,\% of the error variance, while cross-correlation timing contributes 0.006\pp.
+With a glass-bead thermistor and software compensation, the same acoustic hardware reaches $\pm0.35$\pp. The cheapest warning-free build that meets $\pm2$\pp{} costs 618\,EGP.
+}}
+
+\vspace{0.8em}
+This report presents our Sensor Lab Studio, the parameter sweeps we ran in it, and what they tell us about the design.
+Every figure was exported from the studio with its \emph{Capture for report} button.
+Each caption states the swept variable, its range and every fixed parameter.
+The CSV behind each figure is in the repository's \texttt{docs/figures/} folder.
+
+\tableofcontents
+
+% =====================================================================
+\section{The studio}
+
+FiO2 Studio is a web app that simulates our sensor end to end.
+The chain runs from the true gas mixture, through the ultrasonic transit times and the thermistor, to the \fio{} and flow the firmware would report.
+Every error source is a switch on that one chain. The error budget, the Monte Carlo, the sweeps, the breath simulator and the parts configurator therefore always agree.
+
+\begin{table}[htbp]\centering
+\caption{The pages of the studio.}\label{tab:pages}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}lL@{}}
+\toprule
+Page & What it does \\
+\midrule
+Lab & Every design parameter as a slider (unit, range, Milestone~2 tick, ``why it matters''). A live 3D chamber shows the pulses at the real speed of sound. Readouts show \fio, flow, total error and the $\pm5$\,/\,$\pm2$\pp{} targets. \\
+Signal & The received burst, the cross-correlation peak, a forced cycle-skip, and the three timing methods compared. \\
+Sweeps & 1-D sweep, 2-D map and tornado (sensitivity ranking) of any parameter against any output, computed in a background worker. \\
+Error budget & RSS waterfall, design comparison, a 20\,000-reading Monte Carlo, and the Milestone~2 factors corrected. \\
+Build & All 1,728 combinations of real parts with Egyptian prices: a cost/accuracy trade-off map with a budget line and an accuracy line, a recommended build and an upgrade staircase. \\
+Breath & Ventilator breaths through the sensor in real time: flow, gas temperature, thermistor lag and an \fio{} step. \\
+Compare & Two designs side by side: results, what differs, error across the operating range, and the argon bias. \\
+ML & A learned lag correction trained on simulated breaths, against the physics correction. \\
+Present & The story in eight scenes for the class demo. \\
+Theory & The equations with live values, a Gasboard benchmark, the Egyptian parts table, assumptions and references. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The physics core has \textbf{73 automated tests} (Vitest). They check, for example:
+\begin{itemize}
+  \item the speed of sound in air (343.3\,m/s) and in \Otwo;
+  \item an exact round trip through the \fio{} inversion;
+  \item that the Monte Carlo agrees with the analytic budget;
+  \item that every build on the Pareto front is undominated.
+\end{itemize}
+The full design state is stored in the URL, so any view can be shared as a link.
+
+\figwide[1]{fig01_lab_interface.png}{%
+\caption{The Lab with our Milestone~2 design loaded. \emph{Left:} settings rail, Basic mode. \emph{Centre:} 3D flow chamber with the pulses (slowed about 5\,500$\times$) and the received waveforms; downstream 292.54\us, upstream 295.58\us, $\Delta t = 3{,}033$\,ns at 30\lpm. \emph{Right:} live readouts. \fio{} reads 60.9\,\% against a true 60.0\,\%. Total error $\pm2.19$\pp: the prototype target is met and the clinical target is missed.}\label{fig:lab}}
+
+\subsection{Adjustable parameters}
+
+All 25 numeric parameters and 8 switches can be changed in Expert mode (Figure~\ref{fig:expert}). Basic mode shows the eight marked $\star$.
+
+\begin{table}[htbp]\centering
+\caption{Adjustable parameters, their ranges, and their values in the Milestone~2 (M2) and clinical designs.}\label{tab:params}
+\small
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Group & Parameter & Unit & Range & M2 & Clinical \\
+\midrule
+Gas and flow & Oxygen (\fio) $\star$ & \% & 21 -- 100 & 60 & 60 \\
+ & Flow $\star$ & L/min & 0 -- 120 & 30 & 30 \\
+ & Gas temperature & \textdegree C & 10.0 -- 45.0 & 30.0 & 30.0 \\
+ & Humidity & \%RH & 0 -- 100 & 0 & 0 \\
+\midrule
+Geometry & Path length $L$ $\star$ & mm & 40 -- 200 & 100 & 100 \\
+ & Bore & mm & 10.0 -- 30.0 & 22.0 & 22.0 \\
+ & Tube expansion $\alpha$ & ppm/K & 10 -- 120 & 68 & 23 \\
+\midrule
+Transducers & Frequency $\star$ & kHz & 25 -- 250 & 40 & 40 \\
+ & Transducer $Q$ & -- & 3 -- 40 & 15 & 15 \\
+ & SNR at 100\,mm $\star$ & dB & 5 -- 60 & 34 & 34 \\
+\midrule
+Electronics & Receiver gain & dB & 0 -- 60 & 30 & 30 \\
+ & Op-amp GBW & MHz & 0.0 -- 50.0 & 3.0 & 3.0 \\
+ & ADC rate & MS/s & 0.5 -- 5.0 & 2.4 & 2.4 \\
+ & ADC bits & bit & 8 -- 16 & 12 & 12 \\
+ & Shots averaged $\star$ & $\times$ & 1 -- 64 & 8 & 16 \\
+\midrule
+Temperature sensing & Thermistor $\tau$ (still air) $\star$ & s & 0.1 -- 15.0 & 7.0 & 3.0 \\
+ & Bead diameter & mm & 0.1 -- 5.0 & 2.5 & 0.8 \\
+ & Readout noise & K & 0.00 -- 0.50 & 0.10 & 0.03 \\
+ & Temperature gradient & K & 0.00 -- 1.00 & 0.30 & 0.10 \\
+ & Gas temperature slew & K/s & 0.00 -- 2.00 & 0.20 & 0.20 \\
+ & Self-heating power & mW & 0.000 -- 1.000 & 0.270 & 0.003 \\
+ & $B$ tolerance & \% & 0.0 -- 5.0 & 1.0 & 1.0 \\
+ & $R_{25}$ tolerance & K & 0.00 -- 3.00 & 1.20 & 0.24 \\
+\midrule
+Calibration & Calibration temperature & \textdegree C & 10.0 -- 40.0 & 22.0 & 22.0 \\
+ & Calibration flow & L/min & 1 -- 120 & 30 & 30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The switches are:
+\begin{itemize}
+  \item \Otwo{} source: cylinder or concentrator;
+  \item timing method: threshold, cross-correlation or TDC chip;
+  \item compensations: lag, tube length, humidity, argon-aware inversion and $k(\mathrm{Re})$ flow profile.
+\end{itemize}
+
+\begin{figure}[htbp]\centering
+% the tall settings rail, cut into four columns (read left to right)
+\includegraphics[width=0.22\linewidth,valign=t]{fig02_part1.png}\hfill
+\includegraphics[width=0.22\linewidth,valign=t]{fig02_part2.png}\hfill
+\includegraphics[width=0.22\linewidth,valign=t]{fig02_part3.png}\hfill
+\includegraphics[width=0.22\linewidth,valign=t]{fig02_part4.png}
+\caption{The settings rail in Expert mode, all groups open, shown in four columns (read left to right). Each slider shows its unit and range, a tick at the Milestone~2 value, and a validity warning when a value breaks a check (for example ADC below Nyquist, or op-amp bandwidth too low).}\label{fig:expert}
+\end{figure}
+
+% =====================================================================
+\section{Parameter sweeps}\label{sec:sweeps}
+
+All sweeps start from the Milestone~2 design and vary \textbf{one} parameter at a time, unless stated otherwise.
+The fixed values are \fio{} 60\,\%, 30\lpm, gas 30\,\textdegree C, dry, $L = 100$\,mm, bore 22\,mm, 40\,kHz, $Q$~15, SNR 34\,dB at 100\,mm, cross-correlation with 8 shots averaged, and an MF52 NTC ($\tau$ 7\,s still air, \O2.5\,mm).
+The tube is PLA ($\alpha$ 68\,ppm/K), calibrated in air at 22\,\textdegree C and 30\lpm, with no compensation.
+The output is the total \fio{} error (root sum of squares, the Milestone~2 method) unless stated.
+
+\begin{table}[htbp]\centering
+\caption{The sweeps run for this report.}\label{tab:sweeps}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{2.6cm}l>{\raggedright\arraybackslash}p{2.2cm}L@{}}
+\toprule
+Fig. & Swept variable & Range & Points & Output & Result \\
+\midrule
+\ref{fig:path} & Path length $L$ & 50 -- 150\,mm & 30 & \fio{} error & flat at 2.19\pp; timing part 0.008 $\to$ 0.004\pp \\
+\ref{fig:tau} & Thermistor $\tau$ (still air) & 0.3 -- 10\,s & 30 & \fio{} error & 1.17 $\to$ 2.89\pp; crosses $\pm2$\pp{} at $\tau \approx 6$\,s \\
+\ref{fig:grad} & Temperature gradient & 0 -- 1\,K & 30 & \fio{} error & 2.06 $\to$ 3.25\pp \\
+\ref{fig:flowfio} & Flow & 0 -- 120\lpm & 30 & \fio{} error & 3.72\pp{} (no flow) $\to$ 1.78\pp \\
+\ref{fig:flowflow} & Flow & 0 -- 120\lpm & 30 & flow error (\%) & 0.1\,\% laminar $\to$ 19\,\% turbulent \\
+\ref{fig:freq} & Frequency & 25 -- 220\,kHz & 30 & timing part & 0.007 $\to$ 0.003\pp; TL072 fails above $\approx 95$\,kHz \\
+\ref{fig:map} & Frequency $\times$ path length & 25 -- 220\,kHz $\times$ 50 -- 150\,mm & $20\times20$ & timing part & 0.0025 -- 0.0097\pp; invalid region masked \\
+\ref{fig:tornado} & Tornado, 19 parameters & realistic low and high (on the bars) & 38 & \fio{} error & humidity, gas slew, bead size, flow lead \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Geometry and acoustics: timing is not our problem}
+
+\figwide{fig03_sweep_path_length.png}{%
+\caption{\fio{} error (RSS) against path length $L$, 50--150\,mm, 30 points. Fixed: Milestone~2 design.}\label{fig:path}}
+
+The total error \textbf{does not change} with $L$: it holds at 2.19\pp{} across the range.
+The timing contribution falls from 0.008 to 0.004\pp, but it is already 0.2\,\% of the budget, because cross-correlation resolves 1.5\,ns per reading against roughly 200\,ns per point of \fio. $L$ is therefore set by other trade-offs:
+\begin{itemize}
+  \item \textbf{Flow resolution:} the up/down $\Delta t$ at 30\lpm{} grows from 1.5\us{} (50\,mm) to 4.5\us{} (150\,mm), and the flow error falls from 0.10\,\% to 0.06\,\%.
+  \item \textbf{Received SNR:} it drops from 36.9 to 32.0\,dB.
+  \item \textbf{Size:} a longer sensor sits in a longer breathing-circuit piece.
+\end{itemize}
+100\,mm gives a 3\us{} $\Delta t$ at 30\lpm{} with 34\,dB SNR in a hand-sized part. That is why we kept it.
+
+\figwide{fig08_sweep_frequency_timing.png}{%
+\caption{Timing contribution to the \fio{} error against frequency, 25--220\,kHz, 30 points. Fixed: Milestone~2 design.}\label{fig:freq}}
+
+Higher frequency sharpens the correlation peak, but the gain is tiny: 0.007 $\to$ 0.003\pp. The electronics stop it first:
+\begin{itemize}
+  \item \textbf{Op-amp bandwidth:} above about 47\,kHz the TL072 (3\,MHz GBW) has less than $2\times$ margin for 30\,dB of gain, and above about 95\,kHz it cannot provide the gain at all. Those points are shaded invalid.
+  \item \textbf{Absorption:} it grows as $f^{1.5}$.
+\end{itemize}
+\textbf{40\,kHz is justified:} cheap, matched, locally available transducers and a bandwidth margin on a TL072. Going higher costs electronics and buys nothing measurable.
+
+\figwide{fig09_map_frequency_path.png}{%
+\caption{2-D map of the timing contribution (pp) over frequency 25--220\,kHz $\times$ path length 50--150\,mm, $20\times20$ designs. Cells that fail a validity check (op-amp GBW, Nyquist) are masked. Fixed: Milestone~2 design.}\label{fig:map}}
+
+Everywhere on the map the timing error stays below 0.01\pp. The map confirms both 1-D sweeps.
+
+\subsection{Temperature sensing: where the error is}
+
+\figwide{fig04_sweep_thermistor_tau.png}{%
+\caption{\fio{} error (RSS) against the thermistor's still-air time constant, 0.3--10\,s, 30 points. Fixed: Milestone~2 design, gas slew 0.2\,K/s.}\label{fig:tau}}
+
+This is the steepest curve in the study. The total error rises from 1.17\pp{} ($\tau = 0.3$\,s) to 2.89\pp{} ($\tau = 10$\,s).
+It crosses the clinical $\pm2$\pp{} line at a still-air $\tau$ of about 6\,s.
+Our MF52 epoxy bead has $\tau = 7$\,s in still air and 3.7\,s at 30\lpm, which puts us on the wrong side of that line.
+
+\figwide{fig05_sweep_temperature_gradient.png}{%
+\caption{\fio{} error (RSS) against the gradient between the thermistor and the path-average gas temperature, 0--1\,K, 30 points. Fixed: Milestone~2 design.}\label{fig:grad}}
+
+The thermistor sees one point, but the sound averages the whole path.
+Each 0.1\,K of gradient is about 0.26\pp{} of \fio: the error grows from 2.06\pp{} with no gradient to 3.25\pp{} at 1\,K.
+Placing the bead in the middle of the path and insulating the tube matter as much as the bead itself.
+
+\subsection{Flow}
+
+\figwide{fig06_sweep_flow_fio2_error.png}{%
+\caption{\fio{} error (RSS) against flow, 0--120\lpm, 30 points. Fixed: Milestone~2 design.}\label{fig:flowfio}}
+
+The \fio{} error \textbf{falls} with flow, from 3.72\pp{} in still gas to 1.78\pp{} at 120\lpm.
+Moving gas cools the bead faster, so $\tau$ falls from 7\,s to 2.7\,s (forced convection, Ranz--Marshall).
+The worst case is therefore the low-flow end of a breath, not the peak.
+
+\figwide{fig07_sweep_flow_flow_error.png}{%
+\caption{Flow error (\%) against flow, 0--120\lpm, 30 points. Fixed: Milestone~2 design, profile factor calibrated once at 30\lpm, no $k(\mathrm{Re})$ correction.}\label{fig:flowflow}}
+
+The flow reading changes regime:
+\begin{itemize}
+  \item \textbf{Up to about 38\lpm:} the bore stays laminar ($\mathrm{Re} < 2\,300$), and the error is 0.1\,\%.
+  \item \textbf{41\lpm:} the flow turns transitional ($\mathrm{Re} \approx 2\,460$), and the error is $-1.8$\,\%.
+  \item \textbf{60\lpm:} $-14$\,\%.
+  \item \textbf{120\lpm:} fully turbulent ($\mathrm{Re} \approx 7\,200$), and the reading is \textbf{19\,\% low}.
+\end{itemize}
+The ultrasonic path measures the velocity averaged along the beam, which is $4/3$ of the mean velocity in laminar flow but only about 1.07 of it in turbulent flow.
+A $k(\mathrm{Re})$ correction brings the error back to about 1\,\% at every flow. This is why the clinical design turns on $k(\mathrm{Re})$.
+
+\subsection{Which parameter matters most}
+
+\figwide{fig10_tornado.png}{%
+\caption{Tornado chart: change in the \fio{} error (RSS) when each parameter moves between a realistic low and high value, all others at the Milestone~2 design. Ranges are shown on the bars.}\label{fig:tornado}}
+
+\begin{table}[htbp]\centering
+\caption{Sensitivity ranking from the tornado chart.}\label{tab:tornado}
+\small
+\begin{tabular}{@{}rlllr@{}}
+\toprule
+Rank & Parameter & Low $\to$ high & Error at low / high (pp) & Swing (pp) \\
+\midrule
+1 & Humidity (uncompensated) & 0 $\to$ 50\,\%RH & 2.19 / 6.02 & 3.83 \\
+2 & Gas temperature slew & 0.05 $\to$ 0.5\,K/s & 1.26 / 4.78 & 3.51 \\
+3 & Bead diameter & 0.8 $\to$ 2.5\,mm & 3.25 / 2.19 & 1.06 \\
+4 & Flow & 5 $\to$ 120\lpm & 2.83 / 1.78 & 1.05 \\
+5 & Thermistor $\tau$ (still air) & 3 $\to$ 7\,s & 1.42 / 2.19 & 0.78 \\
+6 & Gas temperature & 22 $\to$ 40\,\textdegree C & 2.07 / 2.75 & 0.68 \\
+7 & Bore & 15 $\to$ 25\,mm & 1.93 / 2.29 & 0.36 \\
+\dots & \multicolumn{3}{l}{SNR, averaging, ADC rate, $Q$, $L$, frequency, ADC bits} & $< 0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The top six are all about \textbf{gas temperature and humidity}. Every acoustic and electronic parameter is at the bottom, with swings below 0.001\pp. Two notes on the ranking:
+\begin{itemize}
+  \item \textbf{Humidity:} uncompensated water vapour is light and reads as less oxygen. Humid gas from a humidifier would cost 3.8\pp, which is why an RH sensor and humidity compensation are on our clinical list.
+  \item \textbf{Bead diameter:} a smaller bead with the same still-air $\tau$ has \emph{less} convective cooling, so its $\tau$ shrinks less with flow. That is why the bar points the ``wrong'' way.
+\end{itemize}
+
+% =====================================================================
+\section{Error budget}
+
+\figwide{fig11_budget_waterfall_m2.png}{%
+\caption{Error budget waterfall for the Milestone~2 design. Sources are added largest first as a root sum of squares, and each bar shows how much it raises the running total. Blue: random ($1\sigma$); amber: bias. Dashed lines: clinical $\pm2$\pp{} and prototype $\pm5$\pp.}\label{fig:wfm2}}
+
+\begin{table}[htbp]\centering
+\caption{Error budget of the Milestone~2 design.}\label{tab:budget}
+\small
+\begin{tabularx}{\linewidth}{@{}Lllr@{}}
+\toprule
+Source & Type & Error (pp) & Share of variance \\
+\midrule
+Thermistor lag ($\tau$ 3.68\,s $\times$ 0.2\,K/s) & random & $\pm1.85$ & 71.4\,\% \\
+Tube expansion (PLA, 8\,K from calibration) & bias & $+0.83$ & 14.4\,\% \\
+Temperature gradient (0.3\,K) & random & $\pm0.76$ & 11.9\,\% \\
+Temperature readout noise ($\pm0.1$\,K) & random & $\pm0.25$ & 1.3\,\% \\
+Thermistor $B$ tolerance ($\pm1$\,\%) & bias & $+0.20$ & 0.9\,\% \\
+Thermistor $R_{25}$ tolerance ($\pm1.2$\,K), cancelled by the air calibration & bias & $-0.08$ & 0.1\,\% \\
+Timing jitter ($\sigma_t = 1.49$\,ns per reading) & random & $\pm0.006$ & 0.0\,\% \\
+Self-heating (0.27\,mW) & bias & $-0.005$ & 0.0\,\% \\
+\midrule
+\textbf{Total (RSS)} & & $\mathbf{\pm2.19}$ & \\
+Worst case $|\Sigma\,\text{bias}| + 2\sigma$ & & \textbf{4.98} & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The Milestone~2 design \textbf{meets the prototype target ($\pm5$\pp) and misses the clinical target ($\pm2$\pp) by 0.19\pp}.
+Three of the four largest terms are temperature-measurement errors, and they make up 97\,\% of the variance.
+
+\figwide{fig13_budget_monte_carlo.png}{%
+\caption{Monte Carlo check of 20\,000 simulated readings of the Milestone~2 design, every error source switched on at once. Random terms are drawn from their $1\sigma$ and biases are fixed.}\label{fig:mc}}
+
+The Monte Carlo agrees with the analytic budget:
+\begin{itemize}
+  \item mean $+0.93$\pp, spread 2.03\pp;
+  \item $\sqrt{\text{mean}^2 + \sigma^2} = 2.23$\pp, against an analytic RSS of 2.19\pp;
+  \item \textbf{97.7\,\%} of readings fall within $\pm5$\pp{} and \textbf{62.7\,\%} within $\pm2$\pp.
+\end{itemize}
+
+\figwide{fig12_budget_m2_vs_clinical.png}{%
+\caption{Size of each error source for the Milestone~2 design (blue) and the clinical design (amber), largest first, with the RSS totals.}\label{fig:m2clin}}
+
+\figwide{fig16_budget_waterfall_clinical.png}{%
+\caption{Error budget waterfall for the clinical design: 0.8\,mm glass-bead NTC with lag compensation; aluminium tube with length compensation; pulsed excitation; humidity, argon and $k(\mathrm{Re})$ compensation; 16 shots averaged. Total $\pm0.35$\pp; worst case 0.79\pp.}\label{fig:wfclin}}
+
+The Monte Carlo puts 100\,\% of the clinical design's readings within $\pm2$\pp.
+The clinical design keeps the \textbf{same transducers, microcontroller and timing method}. It changes only the temperature measurement and the compensations, and that is enough to cut the error six-fold.
+The largest term left is the temperature gradient (0.25\pp, half the variance), followed by $B$ tolerance (0.20\pp).
+
+\figwide{fig15_m2_factors_corrected.png}{%
+\caption{Milestone~2 factors next to the values the full model gives.}\label{fig:m2fact}}
+
+The Milestone~2 report overstated the temperature sensitivity:
+\begin{itemize}
+  \item \textbf{\fio{} per 1\,K:} 3.2\pp{} in M2 against 2.6\pp{} from the full model;
+  \item \textbf{\fio{} per 1\,\% error in $c^2$:} 10\pp{} against 7.5\pp.
+\end{itemize}
+It also understated the lag: it assumed a 1\,s thermistor time constant, but the MF52 has $\tau = 3.7$\,s at 30\lpm.
+Finally, it counted the thermistor's $R_{25}$ offset in full, when the air calibration removes it.
+The two corrections pull in opposite directions, and the corrected total is $\pm2.19$\pp.
+
+% =====================================================================
+\section{Signal processing}
+
+\figwide{fig17_signal_burst.png}{%
+\caption{The received burst at 40\,kHz, $Q$~15, with the 30\,\% threshold used by threshold timing.}\label{fig:burst}}
+
+\figwide{fig18_signal_correlation.png}{%
+\caption{Cross-correlation of the upstream and downstream records. The peak gives $\Delta t$, and the margin to the neighbouring peak shows how far it is from locking onto the wrong cycle.}\label{fig:xcorr}}
+
+\figwide{fig19_signal_cycle_skip.png}{%
+\caption{Forced cycle-skip: the same burst at full amplitude and 40\,\% weaker, with a 30\,\% fixed threshold, noise-free. 40\,kHz, $Q$~15.}\label{fig:skip}}
+
+For our transducer, any amplitude drop above \textbf{37\,\%} moves the first threshold crossing one cycle later: a \textbf{25.8\us} jump.
+Read on the downstream path, that one jump gives an \fio{} error of \textbf{+60\pp}, and the flow reads \textbf{$-207$\lpm} against a true 30\lpm.
+Cross-correlation on the same two records moves by \textbf{$<0.01$\,ns}.
+
+The low-cost build (HC-SR04, $Q$~20) skips at a 31\,\% drop, and at 50\,\% it skips \textbf{two} cycles (51\us).
+Water condensing on a transducer, or a change in gas composition, can easily cost a third of the amplitude in a ventilator circuit.
+
+\figwide{fig20_signal_timing_methods.png}{%
+\caption{Three ways to time the burst at the Milestone~2 SNR.}\label{fig:methods}}
+
+\begin{table}[htbp]\centering
+\caption{Timing methods compared at the Milestone~2 SNR.}\label{tab:timing}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Method & $\sigma_t$ per reading & \fio{} contribution & Cycle-skip risk \\
+\midrule
+Threshold (comparator + timer) & 67\,ns & 0.25\pp & yes \\
+TDC chip (zero crossings) & 11\,ns & 0.04\pp & lower \\
+\textbf{Cross-correlation (ADC + MCU)} & \textbf{1.5\,ns} & \textbf{0.006\pp} & \textbf{none} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Design justification for cross-correlation:} it is $45\times$ more precise than threshold timing; it does not depend on amplitude; and it needs no extra chip, because the F411's ADC and DSP do it. The TDC chip would add cost and still compare edges.
+
+% =====================================================================
+\section{Building it: cost against accuracy}
+
+\figwide[0.85]{fig21_build_tradeoff_map.png}{%
+\caption{Trade-off map: all 1,368 valid builds out of 1,728 combinations of one part per slot. Cost (EGP, log scale) is plotted against \fio{} error (RSS). 360 builds fail a validity check and are rejected; for example, the LM358 has 1\,MHz GBW, short of the 1.26\,MHz needed for 30\,dB at 40\,kHz. Blue builds use Egyptian parts only; amber builds need at least one import. The solid line is the best-value front and the dashed line is the upgrade staircase. The green area is inside the 1,500\,EGP budget and the $\pm2$\pp{} target. The diamond is the Milestone~2 build (810\,EGP, 2.19\pp) and the ring is the recommendation.}\label{fig:tradeoff}}
+
+\figwide[0.8]{fig22_build_recommended.png}{%
+\caption{Recommended build: the cheapest warning-free build under 1,500\,EGP that meets $\pm2$\pp.}\label{fig:recbuild}}
+
+\begin{table}[htbp]\centering
+\caption{Parts of the recommended build ($\pm1.43$\pp).}\label{tab:build}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Slot & Part & Price (EGP) \\
+\midrule
+Transducers & HC-SR04 pair (harvested) & 40 \\
+Transmit driver & L298N H-bridge & 60 \\
+Receive amplifier & TL072 & 8 \\
+Microcontroller & Blue Pill STM32F103 (cross-correlation) & 160 \\
+Temperature sensor & TDK B57540G1103 glass bead (import, estimated) & 150 \\
+Flow tube & 3D-printed PLA & 50 \\
+PCB, switch, passives & & 150 \\
+\midrule
+\textbf{Total} & \textbf{$\pm1.43$\pp} & \textbf{618} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\figwide[0.85]{fig23_build_upgrade_staircase.png}{%
+\caption{Upgrade staircase from the cheapest valid build. Each step is the single part swap that removes the most error per pound: 410\,EGP, 2.20\pp{} (cheapest build); 558\,EGP, 1.44\pp{} (epoxy NTC swapped for the glass bead); 908\,EGP, 1.21\pp{} (PLA tube swapped for machined aluminium, +350\,EGP, $-0.23$\pp).}\label{fig:staircase}}
+
+The first step is by far the best value: 148\,EGP buys a third of the error. What the configurator shows:
+\begin{itemize}
+  \item \textbf{The best value is the thermistor.} It is the one part that moves the error. The imported TDK glass bead gives the largest drop per pound.
+  \item \textbf{With Egyptian stock only, the best build is $\pm2.05$\pp{} for 1,065\,EGP} (Manorshi pair, IR2110 driver, TL072, F401, MF52, aluminium tube). That is just outside the clinical target, because no locally stocked thermistor is fast enough.
+  \item \textbf{Our Milestone~2 build (810\,EGP, 2.19\pp) is not on the front.} The recommended build reaches 1.43\pp{} for 192\,EGP less, by putting the money into the thermistor instead of the transducers.
+\end{itemize}
+
+% =====================================================================
+\section{In a real breath}
+
+\figwide[0.82]{fig24_breath_run_m2.png}{%
+\caption{Ventilator breaths through the Milestone~2 sensor in the inspiratory limb, sampled every 20\,ms. Ventilator: 15 breaths/min, I:E 1:2, 50\lpm{} peak, decelerating ramp, 2\lpm{} bias flow. Gas temperature: 26\,\textdegree C while fresh gas flows, drifting to 29\,\textdegree C between breaths. Oxygen step: set \fio{} steps 40 $\to$ 80\,\% at 8\,s through a 0.6\,L circuit. Panels: flow on top, gas and thermistor temperature in the middle, \fio{} at the bottom.}\label{fig:breath}}
+
+\figwide[0.82]{fig26_breath_run_m2_lagcomp.png}{%
+\caption{The same run with software lag compensation $T + \tau(\text{flow})\,\mathrm{d}T/\mathrm{d}t$.}\label{fig:breathlag}}
+
+\begin{table}[htbp]\centering
+\caption{\fio{} error over the breath run.}\label{tab:breath}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Design & Every reading, RMS & Breath average, RMS & $\tau$ over the breath \\
+\midrule
+Milestone~2, raw & 2.99\pp & 1.00\pp & 3.3 -- 5.7\,s \\
+Milestone~2, lag-compensated & 1.91\pp & 0.14\pp & \\
+Clinical, raw thermistor & 2.79\pp & 0.60\pp & 1.5 -- 2.5\,s \\
+Clinical, lag-compensated & 0.98\pp & 0.12\pp & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Within a breath:}
+\begin{itemize}
+  \item The slow epoxy bead drags the temperature reading, and the \fio{} reading swings by about $\pm3$\pp.
+  \item Lag compensation cuts the swing, but on the slow bead it \textbf{amplifies readout noise}: the derivative is multiplied by $\tau \approx 4$\,s.
+  \item The fast glass bead needs a smaller correction, and the residual drops to 1\pp.
+\end{itemize}
+\textbf{What a ventilator displays} is the breath-averaged \fio, and there every design is within 1\pp.
+After the step, the breath-averaged reading is within 2\pp{} of the new value 12\,s (three breaths) later.
+That delay is set by washing out the circuit volume, not by the sensor.
+
+\figwide{fig25_thermistor_lag_two_flows.png}{%
+\caption{Thermistor response to a 22 $\to$ 30\,\textdegree C gas step at 5 and 60\lpm. MF52 epoxy bead, \O2.5\,mm, still-air $\tau$ 7\,s, 2\,mW/K, 22\,mm bore.}\label{fig:lag2}}
+
+$\tau$ falls from \textbf{5.1\,s at 5\lpm{} to 3.2\,s at 60\lpm}, because forced convection carries heat to the bead faster ($\tau = C/G(v)$).
+The glass bead gives 2.2\,s and 1.4\,s.
+$\tau$ is therefore a function of flow, and the lag compensation must use $\tau(\text{flow})$, not a constant.
+
+% =====================================================================
+\section{Comparisons}
+
+\figwide{fig27_compare_operating_range.png}{%
+\caption{Total \fio{} error (RSS) for the Milestone~2 design (blue) and the clinical design (amber) as one operating condition varies: \fio{} 21--100\,\%, flow 1--120\lpm, gas temperature 15--42\,\textdegree C.}\label{fig:oprange}}
+
+The clinical design stays between \textbf{0.29 and 0.58\pp{} across the whole operating range}.
+The Milestone~2 design ranges from 1.8 to 3.2\pp. It is worst at low flow (slow thermistor) and far from the 22\,\textdegree C calibration temperature, where tube expansion and $B$ tolerance grow.
+
+\figwide{fig28_compare_sources.png}{%
+\caption{Each error source for the two designs.}\label{fig:sources}}
+
+\figwide{fig29_argon_bias.png}{%
+\caption{Reading error caused by argon alone, against true \fio{} from 21 to 93\,\%. Concentrator oxygen is about 93\,\% \Otwo{} with 4.5\,\% argon. Lines: cylinder \Otwo, concentrator \Otwo{} read by firmware that assumes pure \Otwo, and concentrator \Otwo{} read by an argon-aware inversion. All other error sources off; 30\,\textdegree C, dry.}\label{fig:argon}}
+
+Argon ($M = 39.95$\,g/mol) is heavier than \Otwo, so concentrator gas slows sound more than its oxygen alone explains.
+Firmware that assumes pure \Otwo{} reads \textbf{high by up to 8.9\pp} at 91\,\% \fio, about 0.13\pp{} for every point of \fio{} above air.
+Concentrators are common in Egyptian hospitals and homes, so the firmware needs a source setting, and an argon-aware inversion removes the bias completely.
+
+% =====================================================================
+\section{Machine learning against physics}\label{sec:ml}
+
+\figwide[0.85]{fig30_ml_scores.png}{%
+\caption{RMS \fio{} error over every reading of simulated ventilator breaths, for four corrections of the thermistor lag: none; physics, $T + \tau(\text{flow})\,\mathrm{d}T/\mathrm{d}t$; ridge regression on the last 6 slopes and the flow (``data only''); and the same regression with each slope multiplied by $\hat\tau(\text{flow})$ from the datasheet (``physics-informed'').}\label{fig:mlscores}}
+
+\textbf{Setup.} Training: 16 runs of 24\,s with peak flow 15--40\lpm{} (16,000 readings), $\lambda = 10^{-2}$. Tests: new breaths at the training flows, and breaths at 60--120\lpm. Design: Milestone~2.
+
+\begin{table}[htbp]\centering
+\caption{RMS \fio{} error of each lag correction.}\label{tab:ml}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Correction & Training flows & Unseen flows (60 -- 120\lpm) \\
+\midrule
+None & 4.15\pp & 4.44\pp \\
+Physics $T + \tau(\text{flow})\,\mathrm{d}T/\mathrm{d}t$ & 2.21\pp & 2.21\pp \\
+Learned, data only & 1.56\pp & \textbf{2.49\pp} \\
+Learned, physics-informed & \textbf{1.41\pp} & \textbf{1.99\pp} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\figwide[0.85]{fig31_ml_trace.png}{%
+\caption{\fio{} read by each correction over 8\,s of a test run at 60--120\lpm, outside the training flows.}\label{fig:mltrace}}
+
+What it shows:
+\begin{itemize}
+  \item \textbf{At the flows it was trained on,} the learned filter beats the physics correction (1.56 against 2.21\pp). It learns both the lag and how much to smooth the noisy slope.
+  \item \textbf{At unseen flows,} the data-only model degrades to 2.49\pp, worse than the physics. Its weights add up to one effective $\tau = 3.4$\,s, but the bead's real $\tau$ ranges from 3.0 to 5.8\,s depending on flow.
+  \item \textbf{The physics-informed model} feeds the model $\tau(\text{flow})$ from the cooling law. It keeps most of the gain and carries it to new flows (1.99\pp).
+\end{itemize}
+For a medical sensor that must be trusted at any flow, the physics stays in the loop. Learning is useful on top of it, not instead of it.
+All data here is simulated; a real model would be trained on bench data against a reference analyser.
+
+% =====================================================================
+\section{Discussion: trade-offs and design justification}
+
+\subsection{The trade-offs we found}
+
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+  \item \textbf{Timing precision against electronics cost.} Cross-correlation already makes timing negligible (0.006\pp). Higher frequency, longer paths, more averaging and more ADC bits improve a term that is 0.2\,\% of the variance. Higher frequency also costs op-amp bandwidth and absorption. Money spent on acoustics is wasted until the temperature error is fixed.
+  \item \textbf{Path length: flow resolution against size and SNR.} $L$ does not affect the \fio{} accuracy (Figure~\ref{fig:path}). Longer paths give a larger flow $\Delta t$, but lose SNR and make the part longer.
+  \item \textbf{Thermistor speed against robustness and self-heating.} A smaller bead is faster, which matters most: lag is 71\,\% of our error. But it is more fragile, and it heats more per milliwatt, since it has a lower dissipation constant. Pulsed excitation (0.003\,mW) removes the self-heating, so the clinical design takes the small bead.
+  \item \textbf{Lag compensation against noise.} The correction $T + \tau\,\mathrm{d}T/\mathrm{d}t$ removes most of the lag, but multiplies the readout noise by $\tau$ (Figure~\ref{fig:breathlag}). It works best on a bead that is already fast, with a low-noise readout. The bead and the compensation are complements, not alternatives.
+  \item \textbf{Calibration simplicity against operating range.} A single air calibration removes constant offsets: the $R_{25}$ tolerance drops from $\pm1.2$\,K to 0.08\pp. It cannot remove errors that change with temperature or flow: tube expansion, $B$ tolerance, the flow profile. Length compensation and $k(\mathrm{Re})$ fix those in software at almost no hardware cost.
+  \item \textbf{Threshold timing against cross-correlation.} Threshold timing is cheaper and simpler, but one amplitude drop of a third gives a +60\pp{} error (Figure~\ref{fig:skip}). For a ventilator that is not an acceptable failure mode.
+  \item \textbf{Local parts against imports.} Egyptian stock reaches $\pm2.05$\pp{} at best. One imported part, a 150\,EGP glass-bead thermistor, takes the recommended build to $\pm1.43$\pp{} for 618\,EGP.
+  \item \textbf{Learned against physical models.} Learning improves accuracy where it has data, but it must be built on the physical model to extrapolate (Section~\ref{sec:ml}).
+\end{enumerate}
+
+\subsection{Design justification}
+
+\begin{table}[htbp]\centering
+\caption{Each design decision and the evidence for it.}\label{tab:justify}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}L@{}}
+\toprule
+Decision & Justification from the studio \\
+\midrule
+40\,kHz matched transducer pair & Timing is not the bottleneck at any frequency (Figures~\ref{fig:freq}--\ref{fig:map}). 40\,kHz keeps TL072 bandwidth margin and low absorption, and the parts are local and cheap. \\
+Cross-correlation on an STM32 & $45\times$ better than threshold timing, immune to cycle-skip (Figures~\ref{fig:skip}--\ref{fig:methods}). No extra chip. \\
+$L = 100$\,mm, 22\,mm bore & \fio{} accuracy is independent of $L$. 100\,mm gives a 3\us{} $\Delta t$ at 30\lpm{} and 34\,dB SNR. The flow stays laminar up to about 38\lpm, and 22\,mm matches standard breathing-circuit fittings. \\
+Thermistor: glass bead (clinical) & It is the one part that moves the error: lag is 71\,\% of the M2 variance (Figures~\ref{fig:tau}, \ref{fig:tornado}, \ref{fig:wfm2}), and $\tau \approx 6$\,s still air is the line for $\pm2$\pp. It is also the best value in the configurator (Figures~\ref{fig:tradeoff}--\ref{fig:staircase}). \\
+Lag, length, humidity, argon and $k(\mathrm{Re})$ compensation & Each removes a term the hardware cannot: lag (1.85\pp), PLA expansion (0.83\pp), humidity (up to 3.8\pp), argon (up to 8.9\pp), flow profile (up to 19\,\% of flow). All of it is software. \\
+Air calibration at start-up & It cancels the $R_{25}$ offset and sets $L$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\colorbox{accent!7}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+\textbf{\sffamily Verdict.}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{The Milestone~2 prototype ($\pm2.19$\pp) meets the $\pm5$\pp{} prototype target with margin.} That holds over the full operating range (1.8--3.2\pp) and in breathing conditions (1.0\pp{} breath-averaged).
+  \item \textbf{The clinical target needs a better temperature measurement, not a better acoustic one.} With a glass-bead thermistor and software compensation, the same acoustic hardware reaches $\pm0.35$\pp. The cheapest warning-free build under 1,500\,EGP that meets $\pm2$\pp{} costs 618\,EGP.
+\end{itemize}}}
+
+\subsection{Limitations of the model}
+
+\begin{itemize}
+  \item \textbf{Ultrasound:} absorption is approximated as 1.3\,dB/m at 40\,kHz, scaling as $f^{1.5}$. SNR falls as $10\log_{10}(L/100\,\text{mm})$, which assumes partial guiding by the tube.
+  \item \textbf{Timing:} jitter uses the Cramér--Rao bound for cross-correlation (checked against simulation within 25\,\%) and noise/slope estimates for the other methods.
+  \item \textbf{Compensation residuals are assumptions:} lag compensation, 15\,\%; length compensation, 10\,\% $\alpha$ uncertainty; RH sensor, $\pm3$\,\%RH; $k(\mathrm{Re})$, 1\,\%.
+  \item \textbf{Breath simulator:} a first-order thermal model of the gas at the sensor, with ventilator settings chosen to be representative. It does not model a patient.
+  \item \textbf{Prices:} imported parts and some local mechanical parts are estimates, flagged in the parts library.
+  \item \textbf{Validation:} none of this replaces bench validation against a reference oxygen analyser, which is the next milestone.
+\end{itemize}
+
+% =====================================================================
+\appendix
+\section{Reproducing any figure}
+
+\begin{enumerate}
+  \item Open the studio at \href{https://alithegoat9.github.io/FiO2-Studio/}{\texttt{alithegoat9.github.io/FiO2-Studio}} and load a preset: Milestone~2, Clinical, or Low-cost Egypt.
+  \item Go to the page named in the caption and set the swept variable and range from Table~\ref{tab:sweeps}.
+  \item Press \emph{Capture for report} for the PNG and \emph{CSV} for the data.
+\end{enumerate}
+The design is stored in the URL, so a link reproduces the exact view.
+
+\end{document}
