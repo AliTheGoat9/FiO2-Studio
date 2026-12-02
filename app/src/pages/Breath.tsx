@@ -361,12 +361,15 @@ function RunFigure({ run, head, n, playing, setPlaying, setHead }: RunFigureProp
         animation: false,
         lineStyle: { color, width, type: dashed ? ('dashed' as const) : ('solid' as const) },
       })
+      // The playhead is always present and only hidden at the end of the run: ECharts crashes
+      // ("reading 'coord'") when a merged markLine goes from no data back to one item (Replay).
       const playhead = {
         symbol: 'none',
         silent: true,
+        animation: false,
         label: { show: false },
-        lineStyle: { color: t.faint, width: 1, type: 'solid' as const },
-        data: head < n - 1 ? [{ xAxis: run.t[head] }] : [],
+        lineStyle: { color: t.faint, width: 1, type: 'solid' as const, opacity: head < n - 1 ? 1 : 0 },
+        data: [{ xAxis: run.t[Math.max(0, Math.min(head, n - 1))] }],
       }
       const temps = [...run.tempGas, ...run.tempTherm]
       const tLo = Math.floor(Math.min(...temps) - 0.5)
