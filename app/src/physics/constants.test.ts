@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AIR, GAS, speedOfSound, speedOfSoundBinary } from './constants'
+import { AIR, GAS, speedOfSound } from './constants'
 
 describe('speed of sound (Phase 0 smoke test)', () => {
   it('dry air at 20 °C is about 343.3 m/s', () => {
@@ -17,16 +17,4 @@ describe('speed of sound (Phase 0 smoke test)', () => {
     expect(speedOfSound(1.4, GAS.O2.M, 20)).toBeCloseTo(326.5, 0)
   })
 
-  it('binary mixture at x = 1 equals pure O2', () => {
-    expect(speedOfSoundBinary(1, 20)).toBeCloseTo(speedOfSound(GAS.O2.gamma, GAS.O2.M, 20), 9)
-  })
-
-  it('sound slows monotonically as O2 rises', () => {
-    let prev = Infinity
-    for (let x = 0.21; x <= 1; x += 0.01) {
-      const c = speedOfSoundBinary(x, 20)
-      expect(c).toBeLessThan(prev)
-      prev = c
-    }
-  })
 })

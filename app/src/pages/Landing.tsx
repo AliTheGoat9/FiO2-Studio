@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom'
-import { speedOfSoundBinary } from '../physics/constants'
+import { DRY_AIR, SOURCE, speedOfSound } from '../physics/gas'
 
 /**
- * Phase 0 landing: the thesis line and the two numbers it rests on.
+ * Landing: the thesis line and the two numbers it rests on.
  * Phase 7 replaces the static numbers with the "raise the oxygen" slider
  * and the 3D chamber.
  */
 export default function Landing() {
-  const cAir = speedOfSoundBinary(0.2095, 20)
-  const cO2 = speedOfSoundBinary(1, 20)
+  const cAir = speedOfSound(DRY_AIR, 20)
+  const cO2 = speedOfSound(SOURCE.pure, 20)
   return (
     <section className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-16 sm:px-6 sm:py-24">
       <p className="font-mono text-xs tracking-wide text-sound uppercase">
