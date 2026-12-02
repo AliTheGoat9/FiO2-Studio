@@ -92,18 +92,21 @@ export interface TornadoBar {
   high: number
   atLow: number
   atHigh: number
+  /** The metric for the unchanged design (the tornado's zero line). */
+  base: number
   /** |atHigh − atLow| */
   swing: number
 }
 
 /** Change in a metric when each parameter moves across its tornado range, largest first. */
-export function tornado(base: Design, metric: MetricKey = 'totalPp', keys?: NumericKey[]): TornadoBar[] {
+export function tornado(base0: Design, metric: MetricKey = 'totalPp', keys?: NumericKey[]): TornadoBar[] {
   const ks = keys ?? (Object.keys(PARAM_BY_KEY) as NumericKey[]).filter((k) => PARAM_BY_KEY[k].tornado)
+  const base = METRICS[metric].get(evaluate(base0))
   const bars = ks.map((key) => {
     const [low, high] = PARAM_BY_KEY[key].tornado ?? [PARAM_BY_KEY[key].min, PARAM_BY_KEY[key].max]
-    const atLow = METRICS[metric].get(evaluate({ ...base, [key]: low }))
-    const atHigh = METRICS[metric].get(evaluate({ ...base, [key]: high }))
-    return { key, label: PARAM_BY_KEY[key].label, low, high, atLow, atHigh, swing: Math.abs(atHigh - atLow) }
+    const atLow = METRICS[metric].get(evaluate({ ...base0, [key]: low }))
+    const atHigh = METRICS[metric].get(evaluate({ ...base0, [key]: high }))
+    return { key, label: PARAM_BY_KEY[key].label, low, high, atLow, atHigh, base, swing: Math.abs(atHigh - atLow) }
   })
   return bars.sort((a, b) => b.swing - a.swing)
 }

@@ -34,7 +34,8 @@
   --dur: 240ms;
 }
 
-html[data-theme='report'] {
+html[data-theme='report'],
+[data-theme='report'] {
   --bg: #ffffff;
   --panel: #f6f8f9;
   --panel-2: #eef2f4;
