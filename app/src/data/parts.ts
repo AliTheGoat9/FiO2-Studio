@@ -161,3 +161,14 @@ export const PART_BY_ID = Object.fromEntries(PARTS.map((p) => [p.id, p])) as Rec
 export function partsFor(slot: Slot, egyptOnly = false): Part[] {
   return PARTS.filter((p) => p.slot === slot && (!egyptOnly || p.availability === 'egypt'))
 }
+
+/** The Milestone 2 prototype as parts. */
+export const M2_BUILD: Record<Slot, string> = {
+  transducer: 'manorshi40',
+  driver: 'l298n',
+  amp: 'tl072',
+  mcu: 'f411',
+  tdc: 'notdc',
+  thermistor: 'mf52',
+  tube: 'pla',
+}

@@ -681,7 +681,7 @@ export default function Sweep() {
           fixed settings, and exports as a report-ready PNG or CSV.
         </p>
       </header>
-      <div role="tablist" aria-label="Sweep type" className="mb-4 flex gap-1 rounded-xl border border-line bg-panel p-1">
+      <div data-tour="sweep-tabs" role="tablist" aria-label="Sweep type" className="mb-4 flex gap-1 rounded-xl border border-line bg-panel p-1">
         {TABS.map((t) => (
           <button
             key={t.id}

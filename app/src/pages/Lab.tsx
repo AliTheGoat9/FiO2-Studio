@@ -42,7 +42,7 @@ function PresetBar() {
   const canUndo = useDesign((s) => s.past.length > 0)
   const canRedo = useDesign((s) => s.future.length > 0)
   return (
-    <div className="flex flex-wrap items-stretch gap-2">
+    <div data-tour="presets" className="flex flex-wrap items-stretch gap-2">
       {PRESETS.map((p) => (
         <button
           key={p.id}
@@ -86,7 +86,7 @@ function SettingsRail({ issues }: { issues: ValidityIssue[] }) {
   const toggle = <K extends keyof Design>(k: K) => (v: Design[K]) => set(k, v)
 
   return (
-    <aside aria-label="Design settings" className="rounded-panel border border-line bg-panel lg:sticky lg:top-18 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto">
+    <aside data-tour="settings" aria-label="Design settings" className="rounded-panel border border-line bg-panel lg:sticky lg:top-18 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto">
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
         <h2 className="font-display text-base font-semibold">Settings</h2>
         <button onClick={() => setDetail(expert ? 'basic' : 'expert')} className="rounded-full border border-line px-3 py-1 text-xs text-muted transition-colors hover:text-fg">
@@ -209,7 +209,7 @@ export default function Lab() {
         <SettingsRail issues={ev.issues} />
 
         <section className="flex min-w-0 flex-col gap-4" aria-label="Chamber and signal">
-          <div className="relative h-[42vh] min-h-72 overflow-hidden rounded-panel border border-line bg-[radial-gradient(ellipse_at_50%_40%,#16222b_0%,var(--bg)_70%)]">
+          <div data-tour="chamber" className="relative h-[42vh] min-h-72 overflow-hidden rounded-panel border border-line bg-[radial-gradient(ellipse_at_50%_40%,#16222b_0%,var(--bg)_70%)]">
             <Suspense fallback={<div className="grid h-full place-items-center font-mono text-xs text-faint">loading 3D…</div>}>
               <Chamber ctx={ev.ctx} />
             </Suspense>
@@ -219,7 +219,7 @@ export default function Lab() {
           <IssueList issues={ev.issues} />
         </section>
 
-        <div className="lg:col-span-2 xl:col-span-1">
+        <div data-tour="readouts" className="lg:col-span-2 xl:col-span-1">
           <Readouts ev={ev} />
         </div>
       </div>

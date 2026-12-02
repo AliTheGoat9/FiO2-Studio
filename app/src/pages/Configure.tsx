@@ -5,7 +5,7 @@ import { ArrowRight, CircleCheck, CircleX, Globe, MapPin, TriangleAlert } from '
 import { axisStyle, EChart, tooltipStyle, type Tokens } from '../components/charts/EChart'
 import { Segmented, Toggle } from '../components/controls'
 import { FigureCard } from '../components/FigureCard'
-import { FIXED_COST_EGP, PART_BY_ID, SLOTS, type Slot } from '../data/parts'
+import { FIXED_COST_EGP, M2_BUILD, PART_BY_ID, SLOTS, type Slot } from '../data/parts'
 import { compute, useAsyncJob } from '../lib/compute'
 import { describeDesign, toCsv } from '../lib/describe'
 import { fmt, signed } from '../lib/format'
@@ -14,16 +14,6 @@ import { TIER_PP } from '../physics/sensor'
 import type { Design, TimingMethod } from '../physics/types'
 import { encodeDesign, useDesign } from '../state/design'
 
-/** The Milestone 2 prototype as parts. */
-const M2_BUILD: Build = {
-  transducer: 'manorshi40',
-  driver: 'l298n',
-  amp: 'tl072',
-  mcu: 'f411',
-  tdc: 'notdc',
-  thermistor: 'mf52',
-  tube: 'pla',
-}
 
 const TIMING_LABEL: Record<TimingMethod, string> = {
   threshold: 'threshold capture',
@@ -90,7 +80,7 @@ function Rail({ t, onChange }: { t: Targets; onChange: (p: Partial<Targets>) => 
     </div>
   )
   return (
-    <aside className="self-start rounded-panel border border-line bg-panel px-4 py-2 lg:sticky lg:top-20">
+    <aside data-tour="limits" className="self-start rounded-panel border border-line bg-panel px-4 py-2 lg:sticky lg:top-20">
       <p className="pt-2 font-mono text-[11px] tracking-wider text-faint uppercase">Your limits</p>
       {range(
         'Budget',

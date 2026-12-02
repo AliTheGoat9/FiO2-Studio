@@ -76,6 +76,7 @@ export function FigureCard({ title, caption, filename, csv, busy, children, cont
             </button>
           )}
           <button
+            data-tour="capture"
             onClick={capture}
             disabled={capturing}
             className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-fg px-3 text-xs font-medium text-bg transition-transform duration-150 active:scale-[0.97] disabled:opacity-60"

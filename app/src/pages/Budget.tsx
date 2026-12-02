@@ -49,7 +49,7 @@ function Swatch({ className }: { className: string }) {
 function Verdict({ ev, name }: { ev: Evaluation; name: string }) {
   const b = ev.budget
   return (
-    <section className="grid gap-3 rounded-panel border border-line bg-panel p-4 sm:grid-cols-[1.3fr_1fr_1fr_1fr]">
+    <section data-tour="verdict" className="grid gap-3 rounded-panel border border-line bg-panel p-4 sm:grid-cols-[1.3fr_1fr_1fr_1fr]">
       <div>
         <p className="font-mono text-[11px] tracking-wider text-faint uppercase">{name}</p>
         <p className="mt-1 font-display text-4xl font-semibold tabular text-fg">
